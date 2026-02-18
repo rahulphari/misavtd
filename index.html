@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVTD Command Center 9.9</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono-num { font-family: 'Roboto Mono', monospace; font-size: 11px; }
+        
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; border: 2px solid #f1f5f9; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        /* TABLE STYLING */
+        table { border-collapse: separate; border-spacing: 0; }
+        th, td { border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: middle; }
+        
+        /* Sticky Column Logic */
+        .sticky-col { position: sticky; left: 0; z-index: 20; border-right: 2px solid #cbd5e1; }
+        .sticky-header { position: sticky; top: 0; z-index: 30; }
+        .sticky-corner { position: sticky; left: 0; top: 0; z-index: 40; border-right: 2px solid #64748b; }
+
+        /* Color Utility Classes */
+        .bg-val-100 { background-color: #dcfce7; color: #166534; } 
+        .bg-val-80 { background-color: #fef9c3; color: #854d0e; }
+        .bg-val-0 { background-color: #fee2e2; color: #991b1b; }
+        
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Loader Animation */
+        .loader-bar {
+            height: 4px;
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            left: -50%;
+            height: 100%;
+            width: 50%;
+            background-color: #4f46e5;
+            animation: loading 1.5s infinite ease-in-out;
+        }
+        @keyframes loading {
+            0% { left: -50%; width: 30%; }
+            50% { left: 25%; width: 60%; }
+            100% { left: 100%; width: 10%; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-20">
+
+    <!-- UPLOAD SECTION -->
+    <div id="upload-section" class="min-h-screen flex flex-col items-center justify-center p-4 fade-in bg-white">
+        <div class="max-w-md w-full text-center">
+            <div class="w-20 h-20 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl transform -rotate-3">
+                <i data-lucide="bar-chart-2" class="w-10 h-10"></i>
+            </div>
+            
+            <h1 class="text-3xl font-black text-slate-900 mb-2">AVTD ANALYTICS</h1>
+            <p class="text-slate-500 mb-6 font-medium">Upload Hourly Status CSV</p>
+
+            <!-- Multilingual Guide -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 mb-6 text-left shadow-sm">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1">
+                        <i data-lucide="info" class="w-3 h-3"></i> Guide / निर्देश / ಸೂಚನೆಗಳು
+                    </h3>
+                    <a href="https://mail.google.com/mail/u/0/#search/subject%3A%22Hourly+Status+for+AVTD%22" target="_blank" class="flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-100 hover:bg-blue-200 px-2 py-1 rounded transition-colors">
+                        <span>Search Mail</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                </div>
+                <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
+                    <p class="flex gap-2">
+                        <span class="font-black text-slate-800 w-6">EN:</span> 
+                        <span>Search "Hourly Status for AVTD", download CSV, upload below.</span>
+                    </p>
+                    <p class="flex gap-2">
+                        <span class="font-black text-slate-800 w-6">HI:</span> 
+                        <span>"Hourly Status for AVTD" ईमेल खोजें, CSV डाउनलोड करें और अपलोड करें।</span>
+                    </p>
+                    <p class="flex gap-2">
+                        <span class="font-black text-slate-800 w-6">KN:</span> 
+                        <span>"Hourly Status for AVTD" ಗಾಗಿ ಇಮೇಲ್ ಹುಡುಕಿ, CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.</span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Upload Box -->
+            <label id="dropzone" class="block w-full p-8 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all group relative">
+                <div class="flex flex-col items-center" id="upload-content">
+                    <i data-lucide="upload-cloud" class="w-10 h-10 text-slate-400 group-hover:text-blue-600 mb-3 transition-colors"></i>
+                    <span class="font-bold text-slate-600 group-hover:text-blue-700">Select CSV File</span>
+                </div>
+                
+                <!-- Progress Indicator (Hidden Initially) -->
+                <div id="processing-indicator" class="hidden absolute inset-0 bg-white/90 flex flex-col items-center justify-center rounded-xl z-10">
+                    <div class="w-48">
+                        <div class="loader-bar mb-2"></div>
+                        <p class="text-xs font-bold text-blue-600 text-center uppercase tracking-wide animate-pulse">Processing Data...</p>
+                    </div>
+                </div>
+
+                <input type="file" accept=".csv" class="hidden" onchange="handleFileUpload(event)" />
+            </label>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SECTION -->
+    <div id="dashboard-section" class="hidden max-w-[2400px] mx-auto fade-in">
+        
+        <!-- Toolbar (Not Exported) -->
+        <div class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col md:flex-row justify-between items-center sticky top-0 z-50 shadow-sm">
+            <div class="flex items-center gap-3">
+                 <div class="bg-blue-600 text-white p-2 rounded-lg font-bold">AVTD</div>
+                 <div>
+                     <h1 class="text-lg font-bold text-slate-800 leading-tight">Command Center</h1>
+                     <p class="text-xs text-slate-500 font-medium">Dashboard Control</p>
+                 </div>
+            </div>
+            
+            <div class="flex gap-2 mt-4 md:mt-0">
+                 <button onclick="resetDashboard()" class="flex items-center gap-2 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-md text-xs font-bold uppercase transition-colors">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                </button>
+                <button onclick="copyTextSummary()" id="copyTextBtn" class="flex items-center gap-2 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-xs font-bold uppercase transition-colors shadow-lg shadow-indigo-200">
+                    <i data-lucide="copy" class="w-4 h-4"></i> <span id="copyTextLabel">Copy Text</span>
+                </button>
+                <button onclick="exportExcel()" class="flex items-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-xs font-bold uppercase transition-colors shadow-lg shadow-emerald-200">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel
+                </button>
+                <button onclick="exportJPG()" class="flex items-center gap-2 px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-md text-xs font-bold uppercase transition-colors shadow-lg shadow-slate-300">
+                    <i data-lucide="download" class="w-4 h-4"></i> Download JPG
+                </button>
+            </div>
+        </div>
+
+        <!-- EXPORTABLE AREA START -->
+        <div id="export-container" class="p-4 md:p-6 bg-slate-100">
+            
+            <!-- Report Header (Exported via Logic) -->
+            <div id="report-header-section" class="mb-6 flex flex-col md:flex-row justify-between items-end border-b-2 border-slate-300 pb-4">
+                <div>
+                    <h1 id="report-heading" class="text-3xl font-black text-slate-800 uppercase tracking-tight leading-none mb-1">LM AVTD REPORT</h1>
+                    <div class="flex items-center gap-2 text-slate-500 font-bold text-sm">
+                        <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+                        <span id="report-timestamp">AS OF --</span>
+                    </div>
+                </div>
+                <div class="text-right mt-4 md:mt-0">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Target Director</p>
+                    <p class="text-xl font-bold text-blue-700">Mithun Kumar Juritigi</p>
+                </div>
+            </div>
+
+            <!-- KPI Cards (Excluded from JPG) -->
+            <div id="metrics-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Competition Leaderboard (Excluded from JPG) -->
+            <div id="leaderboard-section" class="bg-white rounded-lg border border-slate-200 shadow-sm p-4 mb-6 overflow-hidden">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Performance Leaderboard
+                </h3>
+                <div id="leaderboard-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- MASTER DATA TABLE (Included in JPG) -->
+            <div id="master-table-container" class="bg-white border border-slate-300 shadow-md rounded-lg overflow-hidden">
+                <div class="overflow-x-auto max-h-[75vh]">
+                    <table class="w-full text-xs text-center min-w-[2000px]">
+                        <thead>
+                            <!-- Top Headers -->
+                            <tr class="bg-slate-800 text-white text-[10px] uppercase font-bold sticky-header top-0 shadow-md leading-relaxed">
+                                <th class="sticky-corner bg-slate-800 text-left min-w-[220px] p-3 z-50 shadow-md">Facility Name</th>
+                                
+                                <!-- Throughput Group -->
+                                <th colspan="4" class="bg-cyan-700 border-l border-cyan-800">AVTD Data</th>
+                                
+                                <!-- OFD % Group -->
+                                <th colspan="6" class="bg-amber-600 border-l border-amber-700">OFD Performance %</th>
+                                
+                                <!-- Pending Dispatch Count -->
+                                <th colspan="6" class="bg-rose-600 border-l border-rose-700">Pending For Dispatch (Count)</th>
+                                
+                                <!-- Closure % Group -->
+                                <th colspan="6" class="bg-emerald-600 border-l border-emerald-700">Closure Performance %</th>
+
+                                <!-- Pending Closure Count (NEW) -->
+                                <th colspan="6" class="bg-indigo-600 border-l border-indigo-700">Pending For Closure (Count)</th>
+                            </tr>
+
+                            <!-- Sub Headers -->
+                            <tr class="bg-slate-100 text-slate-600 text-[10px] font-bold uppercase sticky-header top-[37px] shadow-sm leading-relaxed">
+                                <th class="sticky-col bg-slate-100 text-left z-40 shadow-[1px_0_3px_rgba(0,0,0,0.1)]">Facility / SM</th>
+                                
+                                <!-- Throughput -->
+                                <th class="w-16">Gross</th>
+                                <th class="w-16 bg-white border-x border-slate-200 text-black">Net</th>
+                                <th class="w-16">Box</th>
+                                <th class="w-16">Wt(kg)</th>
+
+                                <!-- OFD % -->
+                                <th class="w-14 bg-amber-50 text-amber-900 border-l-2 border-amber-200">Total</th>
+                                <th class="w-12">B2B</th>
+                                <th class="w-12">B2C</th>
+                                <th class="w-12">Hvy</th>
+                                <th class="w-12 border-l border-slate-300">Pre</th>
+                                <th class="w-12">COD</th>
+
+                                <!-- Pending Dispatch -->
+                                <th class="w-14 bg-rose-50 text-rose-900 border-l-2 border-rose-200">Total</th>
+                                <th class="w-12">B2B</th>
+                                <th class="w-12">B2C</th>
+                                <th class="w-12">Hvy</th>
+                                <th class="w-12 border-l border-slate-300">Pre</th>
+                                <th class="w-12">COD</th>
+
+                                <!-- Closure % -->
+                                <th class="w-14 bg-emerald-50 text-emerald-900 border-l-2 border-emerald-200">Total</th>
+                                <th class="w-12">B2B</th>
+                                <th class="w-12">B2C</th>
+                                <th class="w-12">Hvy</th>
+                                <th class="w-12 border-l border-slate-300">Pre</th>
+                                <th class="w-12">COD</th>
+
+                                <!-- Pending Closure (NEW) -->
+                                <th class="w-14 bg-indigo-50 text-indigo-900 border-l-2 border-indigo-200">Total</th>
+                                <th class="w-12">B2B</th>
+                                <th class="w-12">B2C</th>
+                                <th class="w-12">Hvy</th>
+                                <th class="w-12 border-l border-slate-300">Pre</th>
+                                <th class="w-12">COD</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-table-body" class="text-slate-700 font-mono-num font-medium">
+                            <!-- JS Injection -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> 
+        <!-- EXPORTABLE AREA END -->
+    </div>
+
+    <!-- JS LOGIC -->
+    <script>
+        const TARGET_DIRECTOR = "Mithun Kumar Juritigi";
+        const EXCLUDED_REMARKS = ["Post Cutoff Received - Tomorrow AVTD", "Future NTD", "Client - Consignee Issue"];
+        let dashboardData = null;
+        let lastFileTimestamp = "";
+
+        // --- Parsing & Processing ---
+        function parseCSV(text) {
+            if (!text) return [];
+            const lines = text.trim().split('\n');
+            if (lines.length < 2) return [];
+            const headers = lines[0].split(',').map(h => h.trim());
+            return lines.slice(1).map(line => {
+                const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/); 
+                const entry = {};
+                headers.forEach((h, i) => {
+                    let val = values[i] ? values[i].trim() : '';
+                    if(val.startsWith('"') && val.endsWith('"')) val = val.slice(1, -1);
+                    entry[h] = val;
+                });
+                return entry;
+            });
+        }
+
+        function calculateMetrics(rows) {
+            const gross = rows.length;
+            const netRows = rows.filter(r => !EXCLUDED_REMARKS.includes(r.Main_Remarks));
+            const net = netRows.length;
+            const boxes = netRows.reduce((sum, r) => sum + (parseInt(r.box_count) || 0), 0);
+            const weight = netRows.reduce((sum, r) => sum + (parseFloat(r.wt_in_kg) || 0), 0);
+
+            // Structure to hold counts per segment
+            const initSeg = () => ({ net:0, ofd:0, dl:0 });
+            const segments = { 
+                B2B: initSeg(), B2C: initSeg(), Heavy: initSeg(), 
+                COD: initSeg(), Prepaid: initSeg() 
+            };
+
+            let ofdCount = 0;
+            let dlCount = 0;
+
+            netRows.forEach(r => {
+                // Identify Segment
+                let seg = "B2B";
+                const pdt = (r.pdt || "").toLowerCase();
+                if (pdt.includes("b2c")) seg = "B2C";
+                else if (pdt.includes("heavy")) seg = "Heavy";
+
+                const isCOD = (r.pt || "").toLowerCase().includes("cod");
+                const isPrepaid = !isCOD;
+
+                // Net Totals
+                segments[seg].net++;
+                if (isCOD) segments.COD.net++;
+                if (isPrepaid) segments.Prepaid.net++;
+
+                // OFD Logic
+                if (r.Main_Remarks === "Dispatched") {
+                    ofdCount++;
+                    segments[seg].ofd++;
+                    if (isCOD) segments.COD.ofd++;
+                    if (isPrepaid) segments.Prepaid.ofd++;
+
+                    // Closure Logic
+                    if (r.st === "DL") {
+                        dlCount++;
+                        segments[seg].dl++;
+                        if (isCOD) segments.COD.dl++;
+                        if (isPrepaid) segments.Prepaid.dl++;
+                    }
+                }
+            });
+
+            const pct = (n, d) => d > 0 ? Math.round((n/d)*100) : 0;
+            
+            // Calculate Pending & Open
+            const pendTotal = net - ofdCount;
+            const pendB2B = segments.B2B.net - segments.B2B.ofd;
+            const pendB2C = segments.B2C.net - segments.B2C.ofd;
+            const pendHeavy = segments.Heavy.net - segments.Heavy.ofd;
+            const pendPre = segments.Prepaid.net - segments.Prepaid.ofd;
+            const pendCOD = segments.COD.net - segments.COD.ofd;
+
+            const openTotal = ofdCount - dlCount;
+            const openB2B = segments.B2B.ofd - segments.B2B.dl;
+            const openB2C = segments.B2C.ofd - segments.B2C.dl;
+            const openHeavy = segments.Heavy.ofd - segments.Heavy.dl;
+            const openPre = segments.Prepaid.ofd - segments.Prepaid.dl;
+            const openCOD = segments.COD.ofd - segments.COD.dl;
+
+            return {
+                gross, net, boxes, weight,
+                ofdCount, ofdPct: pct(ofdCount, net),
+                dlCount, dlPct: pct(dlCount, ofdCount),
+                pendTotal, pendB2B, pendB2C, pendHeavy, pendPre, pendCOD,
+                openTotal, openB2B, openB2C, openHeavy, openPre, openCOD,
+                segments: {
+                    B2B: { 
+                        net: segments.B2B.net, ofd: segments.B2B.ofd, dl: segments.B2B.dl,
+                        ofdPct: pct(segments.B2B.ofd, segments.B2B.net), 
+                        dlPct: pct(segments.B2B.dl, segments.B2B.ofd) 
+                    },
+                    B2C: { 
+                        net: segments.B2C.net, ofd: segments.B2C.ofd, dl: segments.B2C.dl,
+                        ofdPct: pct(segments.B2C.ofd, segments.B2C.net), 
+                        dlPct: pct(segments.B2C.dl, segments.B2C.ofd) 
+                    },
+                    Heavy: { 
+                        net: segments.Heavy.net, ofd: segments.Heavy.ofd, dl: segments.Heavy.dl,
+                        ofdPct: pct(segments.Heavy.ofd, segments.Heavy.net), 
+                        dlPct: pct(segments.Heavy.dl, segments.Heavy.ofd) 
+                    },
+                    COD: { 
+                        net: segments.COD.net, ofd: segments.COD.ofd, dl: segments.COD.dl,
+                        ofdPct: pct(segments.COD.ofd, segments.COD.net), 
+                        dlPct: pct(segments.COD.dl, segments.COD.ofd) 
+                    },
+                    Prepaid: {
+                        net: segments.Prepaid.net, ofd: segments.Prepaid.ofd, dl: segments.Prepaid.dl,
+                        ofdPct: pct(segments.Prepaid.ofd, segments.Prepaid.net), 
+                        dlPct: pct(segments.Prepaid.dl, segments.Prepaid.ofd)
+                    }
+                }
+            };
+        }
+
+        function processData(data) {
+            const target = data.filter(r => r.Dr && r.Dr.trim() === TARGET_DIRECTOR);
+            if (!target.length) return null;
+
+            const smMap = {};
+            target.forEach(r => {
+                const sm = r.Sm || "Unknown";
+                if (!smMap[sm]) smMap[sm] = [];
+                smMap[sm].push(r);
+            });
+
+            const smMetrics = Object.keys(smMap).map(sm => {
+                const smRows = smMap[sm];
+                const facMap = {};
+                smRows.forEach(r => {
+                    const cn = r.cn || "Unknown";
+                    if (!facMap[cn]) facMap[cn] = [];
+                    facMap[cn].push(r);
+                });
+
+                const facilities = Object.keys(facMap).map(cn => ({
+                    name: cn,
+                    ...calculateMetrics(facMap[cn])
+                })).sort((a,b) => b.net - a.net);
+
+                return {
+                    name: sm,
+                    facilities,
+                    ...calculateMetrics(smRows)
+                };
+            }).sort((a,b) => b.ofdPct - a.ofdPct);
+
+            return {
+                grandTotal: calculateMetrics(target),
+                smMetrics
+            };
+        }
+
+        // --- View Logic ---
+
+        function getColorClass(val) {
+            if (val >= 90) return 'bg-emerald-100 text-emerald-800'; 
+            if (val >= 75) return 'bg-yellow-100 text-yellow-800';   
+            if (val > 0) return 'bg-rose-100 text-rose-800';         
+            return 'bg-slate-50 text-slate-300';                     
+        }
+        
+        function getCountColorClass(val, theme='rose') {
+            if (val === 0) return 'bg-white text-slate-300';
+            if (val < 10) return `bg-${theme}-50 text-${theme}-800`;
+            return `bg-${theme}-200 text-${theme}-900 font-bold`;
+        }
+
+        function renderDashboard(data) {
+            const m = data.grandTotal;
+            // Metrics
+            document.getElementById('metrics-grid').innerHTML = `
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-500 flex justify-between items-center">
+                    <div><p class="text-xs text-slate-500 font-bold uppercase">Net Load</p><h3 class="text-2xl font-black">${m.net} <span class="text-sm text-slate-400 font-normal">MWBs</span></h3></div>
+                    <div class="text-right"><p class="text-xs text-slate-400 font-bold">Wt</p><p class="font-mono font-bold">${m.weight.toFixed(0)}</p></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-amber-500 flex justify-between items-center">
+                    <div><p class="text-xs text-slate-500 font-bold uppercase">OFD %</p><h3 class="text-2xl font-black text-amber-600">${m.ofdPct}%</h3></div>
+                    <div class="text-right"><p class="text-xs text-slate-400 font-bold">Pend</p><p class="font-mono font-bold text-rose-500">${m.pendTotal}</p></div>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-emerald-500 flex justify-between items-center">
+                    <div><p class="text-xs text-slate-500 font-bold uppercase">Closure %</p><h3 class="text-2xl font-black text-emerald-600">${m.dlPct}%</h3></div>
+                    <div class="text-right"><p class="text-xs text-slate-400 font-bold">Open</p><p class="font-mono font-bold text-indigo-500">${m.openTotal}</p></div>
+                </div>
+                 <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-slate-500 flex justify-between items-center">
+                    <div><p class="text-xs text-slate-500 font-bold uppercase">Box Count</p><h3 class="text-2xl font-black text-slate-700">${m.boxes}</h3></div>
+                    <i data-lucide="package" class="text-slate-200 w-8 h-8"></i>
+                </div>
+            `;
+
+            renderLeaderboard(data.smMetrics);
+            renderMasterTable(data.smMetrics);
+        }
+
+        function renderLeaderboard(metrics) {
+            const container = document.getElementById('leaderboard-grid');
+            const top3 = metrics.slice(0, 3);
+            
+            container.innerHTML = top3.map((sm, index) => {
+                const rankColor = index === 0 ? 'bg-amber-400' : index === 1 ? 'bg-slate-400' : 'bg-orange-700';
+                return `
+                <div class="bg-white border border-slate-200 rounded shadow-sm p-3 flex flex-col gap-2">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-2">
+                        <div class="w-6 h-6 rounded flex items-center justify-center font-black text-white text-xs ${rankColor}">${index + 1}</div>
+                        <div class="overflow-hidden">
+                            <p class="font-bold text-sm text-slate-800 truncate">${sm.name}</p>
+                            <p class="text-[10px] text-slate-500 font-bold flex gap-2">
+                                <span>MWBs: ${sm.net}</span><span class="text-slate-300">|</span><span>Wt: ${sm.weight.toFixed(0)}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                        <div><p class="text-lg font-black text-amber-600">${sm.ofdPct}%</p><p class="text-[9px] font-bold uppercase text-slate-400">OFD</p></div>
+                        <div class="border-l border-slate-100"><p class="text-lg font-black text-rose-500">${sm.pendTotal}</p><p class="text-[9px] font-bold uppercase text-slate-400">Pend</p></div>
+                        <div class="border-l border-slate-100"><p class="text-lg font-black text-emerald-600">${sm.dlPct}%</p><p class="text-[9px] font-bold uppercase text-slate-400">Closure</p></div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderMasterTable(smMetrics) {
+            const tbody = document.getElementById('master-table-body');
+            let rowsHtml = '';
+
+            smMetrics.forEach(sm => {
+                // SM HEADER ROW
+                rowsHtml += `
+                    <tr class="bg-slate-800 text-white hover:bg-slate-700 transition-colors cursor-pointer group" onclick="toggleFacilities('${sm.name}')">
+                        <td class="sticky-col bg-slate-800 group-hover:bg-slate-700 text-left font-bold flex items-center gap-2 py-3 border-r-slate-600 shadow-[2px_0_5px_rgba(0,0,0,0.3)]">
+                             <i data-lucide="chevron-down" id="icon-${sm.name.replace(/\s/g,'')}" class="w-3 h-3 text-slate-400"></i> ${sm.name} 
+                             <span class="bg-slate-600 px-1 rounded text-[9px] text-slate-300 ml-auto">SM</span>
+                        </td>
+                        <td class="text-slate-400 bg-slate-800/50">${sm.gross}</td>
+                        <td class="font-bold bg-slate-700">${sm.net}</td>
+                        <td class="text-slate-400 bg-slate-800/50">${sm.boxes}</td>
+                        <td class="text-slate-400 bg-slate-800/50">${sm.weight.toFixed(0)}</td>
+                        
+                        <!-- OFD -->
+                        <td class="font-bold text-amber-300 border-l border-slate-600 bg-slate-700">${sm.ofdPct}%</td>
+                        <td class="${getColorClass(sm.segments.B2B.ofdPct)}">${sm.segments.B2B.ofdPct}%</td>
+                        <td class="${getColorClass(sm.segments.B2C.ofdPct)}">${sm.segments.B2C.ofdPct}%</td>
+                        <td class="${getColorClass(sm.segments.Heavy.ofdPct)}">${sm.segments.Heavy.ofdPct}%</td>
+                        <td class="${getColorClass(sm.segments.Prepaid.ofdPct)} border-l border-slate-600">${sm.segments.Prepaid.ofdPct}%</td>
+                        <td class="${getColorClass(sm.segments.COD.ofdPct)}">${sm.segments.COD.ofdPct}%</td>
+
+                        <!-- Pending Dispatch -->
+                        <td class="font-bold text-rose-300 border-l border-slate-600 bg-slate-700">${sm.pendTotal}</td>
+                        <td class="${getCountColorClass(sm.pendB2B)}">${sm.pendB2B}</td>
+                        <td class="${getCountColorClass(sm.pendB2C)}">${sm.pendB2C}</td>
+                        <td class="${getCountColorClass(sm.pendHeavy)}">${sm.pendHeavy}</td>
+                        <td class="${getCountColorClass(sm.pendPre)} border-l border-slate-600">${sm.pendPre}</td>
+                        <td class="${getCountColorClass(sm.pendCOD)}">${sm.pendCOD}</td>
+
+                        <!-- Closure -->
+                        <td class="font-bold text-emerald-300 border-l border-slate-600 bg-slate-700">${sm.dlPct}%</td>
+                        <td class="${getColorClass(sm.segments.B2B.dlPct)}">${sm.segments.B2B.dlPct}%</td>
+                        <td class="${getColorClass(sm.segments.B2C.dlPct)}">${sm.segments.B2C.dlPct}%</td>
+                        <td class="${getColorClass(sm.segments.Heavy.dlPct)}">${sm.segments.Heavy.dlPct}%</td>
+                        <td class="${getColorClass(sm.segments.Prepaid.dlPct)} border-l border-slate-600">${sm.segments.Prepaid.dlPct}%</td>
+                        <td class="${getColorClass(sm.segments.COD.dlPct)}">${sm.segments.COD.dlPct}%</td>
+
+                        <!-- Pending Closure -->
+                        <td class="font-bold text-indigo-300 border-l border-slate-600 bg-slate-700">${sm.openTotal}</td>
+                        <td class="${getCountColorClass(sm.openB2B, 'indigo')}">${sm.openB2B}</td>
+                        <td class="${getCountColorClass(sm.openB2C, 'indigo')}">${sm.openB2C}</td>
+                        <td class="${getCountColorClass(sm.openHeavy, 'indigo')}">${sm.openHeavy}</td>
+                        <td class="${getCountColorClass(sm.openPre, 'indigo')} border-l border-slate-600">${sm.openPre}</td>
+                        <td class="${getCountColorClass(sm.openCOD, 'indigo')}">${sm.openCOD}</td>
+                    </tr>
+                `;
+
+                // FACILITIES ROWS
+                sm.facilities.forEach(fac => {
+                    const safeName = sm.name.replace(/\s/g,'');
+                    rowsHtml += `
+                        <tr class="fac-row-${safeName} hover:bg-blue-50 transition-colors border-b border-slate-100">
+                            <td class="sticky-col bg-white text-left font-medium text-slate-700 truncate max-w-[220px] pl-8 border-r-2 border-slate-200 shadow-[2px_0_5px_rgba(0,0,0,0.05)]">
+                                ${fac.name}
+                            </td>
+                            <td class="text-slate-400">${fac.gross}</td>
+                            <td class="font-bold bg-slate-50 text-slate-800 border-x border-slate-200">${fac.net}</td>
+                            <td class="text-slate-500">${fac.boxes}</td>
+                            <td class="text-slate-500">${fac.weight.toFixed(0)}</td>
+
+                            <!-- OFD -->
+                            <td class="font-bold border-l-2 border-amber-200 ${getColorClass(fac.ofdPct)}">${fac.ofdPct}%</td>
+                            <td class="${getColorClass(fac.segments.B2B.ofdPct)}">${fac.segments.B2B.ofdPct}%</td>
+                            <td class="${getColorClass(fac.segments.B2C.ofdPct)}">${fac.segments.B2C.ofdPct}%</td>
+                            <td class="${getColorClass(fac.segments.Heavy.ofdPct)}">${fac.segments.Heavy.ofdPct}%</td>
+                            <td class="${getColorClass(fac.segments.Prepaid.ofdPct)} border-l border-slate-200">${fac.segments.Prepaid.ofdPct}%</td>
+                            <td class="${getColorClass(fac.segments.COD.ofdPct)}">${fac.segments.COD.ofdPct}%</td>
+
+                            <!-- Pending Dispatch -->
+                            <td class="font-bold border-l-2 border-rose-200 ${getCountColorClass(fac.pendTotal)}">${fac.pendTotal}</td>
+                            <td class="${getCountColorClass(fac.pendB2B)}">${fac.pendB2B}</td>
+                            <td class="${getCountColorClass(fac.pendB2C)}">${fac.pendB2C}</td>
+                            <td class="${getCountColorClass(fac.pendHeavy)}">${fac.pendHeavy}</td>
+                            <td class="${getCountColorClass(fac.pendPre)} border-l border-slate-200">${fac.pendPre}</td>
+                            <td class="${getCountColorClass(fac.pendCOD)}">${fac.pendCOD}</td>
+
+                            <!-- Closure -->
+                            <td class="font-bold border-l-2 border-emerald-200 ${getColorClass(fac.dlPct)}">${fac.dlPct}%</td>
+                            <td class="${getColorClass(fac.segments.B2B.dlPct)}">${fac.segments.B2B.dlPct}%</td>
+                            <td class="${getColorClass(fac.segments.B2C.dlPct)}">${fac.segments.B2C.dlPct}%</td>
+                            <td class="${getColorClass(fac.segments.Heavy.dlPct)}">${fac.segments.Heavy.dlPct}%</td>
+                            <td class="${getColorClass(fac.segments.Prepaid.dlPct)} border-l border-slate-200">${fac.segments.Prepaid.dlPct}%</td>
+                            <td class="${getColorClass(fac.segments.COD.dlPct)}">${fac.segments.COD.dlPct}%</td>
+
+                            <!-- Pending Closure -->
+                            <td class="font-bold border-l-2 border-indigo-200 ${getCountColorClass(fac.openTotal, 'indigo')}">${fac.openTotal}</td>
+                            <td class="${getCountColorClass(fac.openB2B, 'indigo')}">${fac.openB2B}</td>
+                            <td class="${getCountColorClass(fac.openB2C, 'indigo')}">${fac.openB2C}</td>
+                            <td class="${getCountColorClass(fac.openHeavy, 'indigo')}">${fac.openHeavy}</td>
+                            <td class="${getCountColorClass(fac.openPre, 'indigo')} border-l border-slate-200">${fac.openPre}</td>
+                            <td class="${getCountColorClass(fac.openCOD, 'indigo')}">${fac.openCOD}</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            tbody.innerHTML = rowsHtml;
+            lucide.createIcons();
+        }
+
+        function generateTextSummary() {
+            if (!dashboardData) return "";
+            
+            const timestamp = lastFileTimestamp || new Date().toLocaleString();
+            let text = `🚨 *LM AVTD REPORT (${timestamp})*\n\n`;
+
+            dashboardData.smMetrics.forEach((sm, i) => {
+                const s = sm.segments;
+                text += `${i+1}. *${sm.name}*\n`;
+                text += `📦 Overall: [ ${sm.ofdCount}/${sm.net} OFD *(${sm.ofdPct}%)* | ${sm.dlCount}/${sm.ofdCount} DELIVERED *(${sm.dlPct}%)* ]\n\n`;
+                
+                text += `🏢 *B2B*: [ ${s.B2B.ofd}/${s.B2B.net} OFD *(${s.B2B.ofdPct}%)* | ${s.B2B.dl}/${s.B2B.ofd} DELIVERED *(${s.B2B.dlPct}%)* ]\n`;
+                text += `🏠 *B2C*: [ ${s.B2C.ofd}/${s.B2C.net} OFD *(${s.B2C.ofdPct}%)* | ${s.B2C.dl}/${s.B2C.ofd} DELIVERED *(${s.B2C.dlPct}%)* ]\n`;
+                text += `🏋️ *HVY*: [ ${s.Heavy.ofd}/${s.Heavy.net} OFD *(${s.Heavy.ofdPct}%)* | ${s.Heavy.dl}/${s.Heavy.ofd} DELIVERED *(${s.Heavy.dlPct}%)* ]\n\n`;
+                text += `🟢 *PRE*: [ ${s.Prepaid.ofd}/${s.Prepaid.net} OFD *(${s.Prepaid.ofdPct}%)* | ${s.Prepaid.dl}/${s.Prepaid.ofd} DELIVERED *(${s.Prepaid.dlPct}%)* ]\n`;
+                text += `💳 *COD*: [ ${s.COD.ofd}/${s.COD.net} OFD *(${s.COD.ofdPct}%)* | ${s.COD.dl}/${s.COD.ofd} DELIVERED *(${s.COD.dlPct}%)* ]\n\n`;
+            });
+
+            const allFacilities = [];
+            dashboardData.smMetrics.forEach(sm => {
+                sm.facilities.forEach(fac => allFacilities.push(fac));
+            });
+            allFacilities.sort((a,b) => a.ofdPct - b.ofdPct);
+            const bottom5 = allFacilities.slice(0, 5);
+
+            text += `\n📉 *Facilities with Lowest OFD Performance*\n`;
+            bottom5.forEach((fac, i) => {
+                text += `${i+1}. ${fac.name} [ ${fac.ofdCount}/${fac.net} OFD *(${fac.ofdPct}%)* | ${fac.dlCount}/${fac.ofdCount} DELIVERED *(${fac.dlPct}%)* ]\n`;
+            });
+
+            return text;
+        }
+
+        // --- Copy Logic with Fallback ---
+        function copyTextSummary() {
+            const text = generateTextSummary();
+            if (!text) return;
+
+            // Fallback for non-secure contexts (file://)
+            if (!navigator.clipboard) {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";  // Avoid scrolling to bottom
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopyFeedback();
+                } catch (err) {
+                    console.error('Fallback: Oops, unable to copy', err);
+                    alert("Copy failed. Please select text manually.");
+                }
+                document.body.removeChild(textArea);
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showCopyFeedback();
+            }).catch(err => {
+                console.error("Async: Could not copy text: ", err);
+            });
+        }
+
+        function showCopyFeedback() {
+            const btn = document.getElementById('copyTextBtn');
+            const label = document.getElementById('copyTextLabel');
+            const originalText = label.innerText;
+            
+            label.innerText = "Copied!";
+            btn.classList.replace('bg-indigo-600', 'bg-emerald-600');
+            btn.classList.replace('hover:bg-indigo-700', 'hover:bg-emerald-700');
+            
+            setTimeout(() => {
+                label.innerText = originalText;
+                btn.classList.replace('bg-emerald-600', 'bg-indigo-600');
+                btn.classList.replace('hover:bg-emerald-700', 'hover:bg-indigo-700');
+            }, 2000);
+        }
+
+        function exportExcel() {
+            if (!dashboardData) return;
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            // Header Row - Focused Headers
+            csvContent += "Facility Name,Senior Manager,Gross,Net,Box Count,Weight,OFD Total,OFD %,OFD B2B %,OFD B2C %,OFD Hvy %,OFD Pre %,OFD COD %,Pending Total,Pend B2B,Pend B2C,Pend Hvy,Pend Pre,Pend COD,Closure Total,Closure %,Closure B2B %,Closure B2C %,Closure Hvy %,Closure Pre %,Closure COD %,Open Total,Open B2B,Open B2C,Open Hvy,Open Pre,Open COD\n";
+
+            dashboardData.smMetrics.forEach(sm => {
+                // SM Row (Optional, usually data rows are preferred, but let's include as summary row)
+                // csvContent += `"${sm.name} (SM)",${sm.name},${sm.gross},${sm.net},${sm.boxes},${sm.weight.toFixed(0)},${sm.ofdCount},${sm.ofdPct}%,...\n`;
+                
+                sm.facilities.forEach(fac => {
+                    const s = fac.segments;
+                    const row = [
+                        `"${fac.name}"`, `"${sm.name}"`, fac.gross, fac.net, fac.boxes, fac.weight.toFixed(0),
+                        fac.ofdCount, `${fac.ofdPct}%`, `${s.B2B.ofdPct}%`, `${s.B2C.ofdPct}%`, `${s.Heavy.ofdPct}%`, `${s.Prepaid.ofdPct}%`, `${s.COD.ofdPct}%`,
+                        fac.pendTotal, fac.pendB2B, fac.pendB2C, fac.pendHeavy, fac.pendPre, fac.pendCOD,
+                        fac.dlCount, `${fac.dlPct}%`, `${s.B2B.dlPct}%`, `${s.B2C.dlPct}%`, `${s.Heavy.dlPct}%`, `${s.Prepaid.dlPct}%`, `${s.COD.dlPct}%`,
+                        fac.openTotal, fac.openB2B, fac.openB2C, fac.openHeavy, fac.openPre, fac.openCOD
+                    ].join(",");
+                    csvContent += row + "\n";
+                });
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `AVTD_Data_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            document.getElementById('processing-indicator').classList.remove('hidden');
+
+            setTimeout(() => {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    try {
+                        const data = parseCSV(evt.target.result);
+                        dashboardData = processData(data);
+                        if (dashboardData) {
+                            const date = new Date(file.lastModified);
+                            const dateStr = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                            const timeStr = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                            lastFileTimestamp = `${dateStr.toUpperCase()}, ${timeStr}`;
+                            document.getElementById('report-timestamp').innerText = `AS OF ${lastFileTimestamp}`;
+
+                            document.getElementById('upload-section').classList.add('hidden');
+                            document.getElementById('dashboard-section').classList.remove('hidden');
+                            renderDashboard(dashboardData);
+                        } else {
+                            alert("Director not found in data.");
+                            document.getElementById('processing-indicator').classList.add('hidden');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        alert("Error parsing file.");
+                        document.getElementById('processing-indicator').classList.add('hidden');
+                    }
+                };
+                reader.readAsText(file);
+            }, 100);
+        }
+
+        function toggleFacilities(smName) {
+            const safeName = smName.replace(/\s/g,'');
+            const rows = document.querySelectorAll(`.fac-row-${safeName}`);
+            const icon = document.getElementById(`icon-${safeName}`);
+            let isHidden = rows[0].classList.contains('hidden');
+            
+            rows.forEach(r => r.classList.toggle('hidden'));
+            icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(-90deg)';
+        }
+
+        function resetDashboard() {
+            location.reload();
+        }
+
+        async function exportJPG() {
+            // Target the specific container for export: Header + Master Table
+            // Since we can't easily select disjointed elements, we create a temporary container
+            
+            // 1. Create a hidden container for capture
+            const captureContainer = document.createElement('div');
+            captureContainer.style.position = 'absolute';
+            captureContainer.style.top = '-9999px';
+            captureContainer.style.left = '0';
+            captureContainer.style.width = '2400px'; // Wide enough
+            captureContainer.style.backgroundColor = '#f1f5f9';
+            captureContainer.style.padding = '40px';
+            document.body.appendChild(captureContainer);
+
+            // 2. Clone Header
+            const headerClone = document.getElementById('report-header-section').cloneNode(true);
+            captureContainer.appendChild(headerClone);
+
+            // 3. Clone Table Container
+            const tableClone = document.getElementById('master-table-container').cloneNode(true);
+            
+            // Adjust table clone styles for full visibility
+            const tableWrapper = tableClone.querySelector('.overflow-x-auto');
+            tableWrapper.style.maxHeight = 'none';
+            tableWrapper.style.overflow = 'visible';
+            
+            // Remove Sticky Positioning in clone
+            const stickies = tableClone.querySelectorAll('.sticky-col, .sticky-header, .sticky-corner');
+            stickies.forEach(s => {
+                s.style.position = 'static';
+                s.style.transform = 'none';
+                s.style.boxShadow = 'none';
+            });
+
+            // Remove Truncation in clone
+            const truncates = tableClone.querySelectorAll('.truncate');
+            truncates.forEach(t => {
+                t.classList.remove('truncate');
+                t.style.whiteSpace = 'normal';
+                t.style.wordBreak = 'break-word';
+                t.style.maxWidth = 'none'; 
+            });
+
+            captureContainer.appendChild(tableClone);
+
+            // 4. Capture
+            try {
+                const canvas = await html2canvas(captureContainer, { 
+                    scale: 3, 
+                    backgroundColor: '#f1f5f9',
+                    useCORS: true,
+                    logging: false,
+                    width: 2400, // Matches container width
+                    windowWidth: 2400
+                });
+                
+                const link = document.createElement('a');
+                link.download = `AVTD_Report_${new Date().toISOString().slice(0,10)}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 1.0);
+                link.click();
+            } catch (e) {
+                console.error("Export error:", e);
+                alert("Could not export image.");
+            } finally {
+                // 5. Cleanup
+                document.body.removeChild(captureContainer);
+            }
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
